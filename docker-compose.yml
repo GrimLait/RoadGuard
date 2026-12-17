@@ -3,7 +3,7 @@ services:
     image: postgis/postgis:16-3.4
     environment:
       POSTGRES_USER: roadguard
-      POSTGRES_PASSWORD: roadgurad_password
+      POSTGRES_PASSWORD: roadguard_password
       POSTGRES_DB: roadguard_db
     ports:
       - "5432:5432"
@@ -13,11 +13,11 @@ services:
   backend:
     build: ./backend
     ports:
-      - "8000:8000"
+      - "8001:8000"
     environment:
       - DATABASE_URL=postgresql://roadguard:roadguard_password@db:5432/roadguard_db
     depends_on:
-      -db
+      - db
   
   frontend:
     build: ./frontend
