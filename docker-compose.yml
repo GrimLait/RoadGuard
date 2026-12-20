@@ -16,6 +16,8 @@ services:
       - "8001:8000"
     environment:
       - DATABASE_URL=postgresql://roadguard:roadguard_password@db:5432/roadguard_db
+    volumes:
+      - ./backend:/app
     depends_on:
       - db
   
