@@ -2,7 +2,12 @@ import os
 from fastapi import FastAPI
 from sqlalchemy import create_engine, text
 
+from app.api.auth import router as auth_router
+
+
 app = FastAPI(title="RoadGuard API")
+
+app.include_router(auth_router)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
