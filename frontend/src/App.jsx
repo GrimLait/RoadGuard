@@ -44,9 +44,30 @@ export default function App() {
             if (!response.ok) {
                 if (typeof data.detail === 'string') {
                     setError(data.detail);
-                } else {
-                    setError('Перевірте правильність пошти або скоротіть пароль.');
+                    return;
                 }
+
+                if (Array.isArray(data.detail) && data.detail.length > 0) {
+                    const firstError = data.detail[0];
+                    const field = firstError.loc[firstError.loc.length - 1];
+
+                    if (field === 'email') {
+                        setError('Введіть коректну адресу електронної пошти.');
+                    } else if (field === 'password') {
+                        if (firstError.type === 'string_too_short') {
+                            setError('Пароль має містити щонайменше 8 символів.');
+                        } else {
+                            setError('Пароль занадто довгий. Будь ласка, скоротіть його.');
+                        }
+                    } else if (field === 'full_name') {
+                        setError("Введіть коректне ім'я та прізвище.");
+                    } else {
+                        setError(firstError.msg || 'Помилка валідації форми.');
+                    }
+                    return;
+                }
+
+                setError('Невідома помилка сервера.');
                 return;
             }
 
