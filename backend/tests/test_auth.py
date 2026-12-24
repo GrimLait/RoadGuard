@@ -53,7 +53,7 @@ def test_register_duplicate_email():
         assert first.status_code == 201
 
         second = client.post("/api/auth/register", json=payload)
-        assert second.status_code == 400
+        assert second.status_code == 409
     finally:
         _delete_user_by_email(email)
 
