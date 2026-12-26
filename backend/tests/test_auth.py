@@ -83,3 +83,70 @@ def test_register_password_over_72_bytes_cyrillic():
         },
     )
     assert response.status_code == 422
+
+
+def test_login_success():
+    email = f"login_ok_{uuid4().hex}@example.com"
+    password = "validPassword123"
+    try:
+        # Спочатку реєструємо тестового користувача
+        reg_res = client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "Тест Логін",
+                "email": email,
+                "password": password,
+                "training_consent": False,
+            },
+        )
+        assert reg_res.status_code == 201
+
+        # Пробуємо увійти з правильними даними
+        login_res = client.post(
+            "/api/auth/login",
+            json={"email": email, "password": password}
+        )
+        assert login_res.status_code == 200
+        data = login_res.json()
+        assert "access_token" in data
+        assert "refresh_token" in data
+        assert data["token_type"] == "bearer"
+    finally:
+        _delete_user_by_email(email)
+
+def test_login_wrong_password():
+    email = f"login_fail_{uuid4().hex}@example.com"
+    try:
+        # Реєструємо користувача з одним паролем
+        client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "Тест Пароль",
+                "email": email,
+                "password": "correctPassword123",
+                "training_consent": False,
+            },
+        )
+
+        # Пробуємо зайти з НЕПРАВИЛЬНИМ паролем
+        res = client.post(
+            "/api/auth/login",
+            json={"email": email, "password": "wrongPassword999"},
+        )
+        assert res.status_code == 401
+        assert res.json()["detail"] == "Невірна електронна пошта або пароль"
+    finally:
+        _delete_user_by_email(email)
+
+
+def test_login_nonexistent_email():
+    # Пробуємо зайти з поштою, якої взагалі немає в базі
+    res = client.post(
+        "/api/auth/login",
+        json={
+            "email": f"ghost_{uuid4().hex}@example.com",
+            "password": "anyPassword123",
+        },
+    )
+    assert res.status_code == 401
+    assert res.json()["detail"] == "Невірна електронна пошта або пароль"
