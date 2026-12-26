@@ -2,6 +2,8 @@
 Усі іконки: viewBox 24×24, stroke = currentColor, кольором керуйте через CSS `color`.
 Позначка (нова) = у мокапах такої іконки не було, я додав її для повноти. */
 
+import React from 'react';
+
 const base = {
   viewBox: '0 0 24 24',
   fill: 'none',
