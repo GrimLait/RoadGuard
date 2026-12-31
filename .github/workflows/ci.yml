@@ -1,0 +1,32 @@
+name: RoadGuard CI
+
+on:
+  pull_request:
+    branches: [ dev, main ]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose Configuration
+        run: docker compose config
+
+      - name: Build and Start Services
+        run: docker compose up -d --build
+
+      - name: Wait for PostgreSQL
+        run: sleep 10
+
+      - name: Run Database Migrations
+        run: docker compose exec -T backend alembic upgrade head
+
+      - name: Run Backend Tests (pytest)
+        run: docker compose exec -T backend python -m pytest -v -p no:cacheprovider
+
+      - name: Stop Services
+        if: always()
+        run: docker compose down -v

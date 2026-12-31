@@ -1,0 +1,228 @@
+/* RoadGuard — токени та стилі екранів входу / реєстрації (+ чіпи фільтрів карти)
+   Шрифт: Inter 400–800 (Google Fonts):
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+*/
+
+/* ---------- 1. Токени ---------- */
+:root {
+  --rg-bg: #0B0D10;            /* фон екрана */
+  --rg-surface: #151A21;       /* поля, картки, вкладки */
+  --rg-surface-2: #1E252E;     /* кружечки під іконками, вторинні кнопки */
+  --rg-border: #2B3440;        /* стандартна рамка */
+  --rg-border-strong: #3A4656; /* рамка вторинної кнопки */
+  --rg-text: #F5F7FA;
+  --rg-text-muted: #A9B4C2;    /* підписи, підказки */
+  --rg-placeholder: #8C99A8;
+  --rg-accent: #FFC400;        /* головний акцент, "очікують" */
+  --rg-on-accent: #0B0D10;     /* текст/іконки на жовтому */
+  --rg-approved: #4DA3FF;      /* "схвалені" */
+  --rg-fixed: #3DDC84;         /* "виправлені" */
+  --rg-danger: #FF6B5E;        /* "відхилити" */
+
+  --rg-font: 'Inter', system-ui, sans-serif;
+  --rg-input-h: 52px;
+  color-scheme: dark;          /* темні нативні контроли (чекбокс, скролбар, автозаповнення) */
+}
+
+/* ---------- 2. Екран ---------- */
+.rg-screen {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 430px;            /* у мокапі 390 px; тут адаптивно */
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 40px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  background: var(--rg-bg);
+  color: var(--rg-text);
+  font-family: var(--rg-font);
+}
+.rg-screen--login { padding-top: 56px; --rg-input-h: 56px; } /* у мокапі входу поля 56 px */
+.rg-screen *, .rg-screen *::before, .rg-screen *::after { box-sizing: border-box; }
+.rg-screen button, .rg-screen input { font-family: inherit; }
+
+/* ---------- 3. Бренд ---------- */
+.rg-brand { display: flex; align-items: center; gap: 14px; }
+.rg-brand__name { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+.rg-tagline { margin: 12px 0 0; font-size: 16px; line-height: 1.4; color: var(--rg-text-muted); }
+
+/* ---------- 4. Вкладки Вхід / Реєстрація ---------- */
+.rg-tabs {
+  margin-top: 24px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--rg-surface);
+  border: 1px solid var(--rg-border);
+  border-radius: 16px;
+}
+.rg-screen--login .rg-tabs { margin-top: 36px; }
+.rg-tab {
+  flex: 1;
+  height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--rg-text-muted);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rg-tab[aria-selected="true"] {
+  background: var(--rg-accent);
+  color: var(--rg-on-accent);
+  font-weight: 700;
+}
+
+/* ---------- 5. Форма ---------- */
+.rg-form { margin-top: 20px; display: flex; flex-direction: column; gap: 16px; }
+.rg-row { display: flex; gap: 12px; }                       /* Ім'я | Прізвище */
+.rg-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.rg-label { font-size: 13px; font-weight: 600; color: var(--rg-text-muted); }
+
+.rg-input {
+  width: 100%;
+  height: var(--rg-input-h);
+  padding: 0 16px;
+  background: var(--rg-surface);
+  border: 1.5px solid var(--rg-border);
+  border-radius: 14px;
+  color: var(--rg-text);
+  font-size: 16px;             /* ≥16px — iOS не робить зум при фокусі */
+  transition: border-color .15s, box-shadow .15s;
+}
+.rg-input::placeholder { color: var(--rg-placeholder); }
+
+/* Стан фокусу. У мокапі "сфокусоване" поле — жовта рамка 1.5 px.
+   М'яке кільце box-shadow — моя добавка (див. нотатки). */
+.rg-input:focus {
+  border-color: var(--rg-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22);
+}
+
+/* Фокус для кнопок і посилань — як у мокапі */
+.rg-screen a:focus-visible,
+.rg-screen button:focus-visible {
+  outline: 2px solid var(--rg-accent);
+  outline-offset: 2px;
+}
+
+/* Поле пароля з кнопкою "око" */
+.rg-input-wrap { position: relative; }
+.rg-input-wrap .rg-input { padding-right: 52px; }
+.rg-eye {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;                 /* мінімальна зона дотику */
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--rg-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* ---------- 6. Фікс білого автозаповнення Chrome (добавка, у мокапі її не було) ---------- */
+.rg-input:-webkit-autofill,
+.rg-input:-webkit-autofill:hover,
+.rg-input:-webkit-autofill:focus,
+.rg-input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--rg-text);
+  caret-color: var(--rg-text);
+  /* заливаємо "жовто-блакитний" фон Chrome кольором поверхні */
+  -webkit-box-shadow: 0 0 0 1000px #151A21 inset;
+  box-shadow: 0 0 0 1000px #151A21 inset;
+  /* страховка: відкладаємо повернення рідного фону майже назавжди */
+  transition: background-color 9999s ease-out 0s;
+  border-radius: 14px;
+}
+/* у фокусі зберігаємо жовте кільце поверх заливки */
+.rg-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #151A21 inset, 0 0 0 3px rgba(255, 196, 0, 0.22);
+  box-shadow: 0 0 0 1000px #151A21 inset, 0 0 0 3px rgba(255, 196, 0, 0.22);
+}
+
+/* ---------- 7. Згода на донавчання ---------- */
+.rg-consent {
+  margin-top: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--rg-surface);
+  border: 1.5px solid var(--rg-border);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.rg-consent input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--rg-accent); cursor: pointer; }
+.rg-consent__text { display: flex; flex-direction: column; gap: 4px; }
+.rg-consent__title { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--rg-text); }
+.rg-consent__hint { font-size: 12px; line-height: 1.35; color: var(--rg-text-muted); }
+
+/* ---------- 8. Кнопки ---------- */
+.rg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rg-btn--primary {
+  margin-top: 16px;
+  height: 58px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--rg-accent);
+  color: var(--rg-on-accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+.rg-btn--ghost {
+  margin-top: 12px;
+  height: 48px;
+  border: 1.5px solid var(--rg-border-strong);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--rg-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.rg-link { align-self: flex-end; min-height: 44px; display: flex; align-items: center; color: var(--rg-accent); font-size: 14px; font-weight: 700; text-decoration: none; background: none; border: 0; cursor: pointer; }
+
+.rg-divider { margin-top: 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--rg-text-muted); }
+.rg-divider::before, .rg-divider::after { content: ""; flex: 1; height: 1px; background: var(--rg-border); }
+
+.rg-spacer { flex: 1; min-height: 12px; }
+.rg-terms { margin: 0; font-size: 12px; line-height: 1.5; color: var(--rg-text-muted); text-align: center; }
+.rg-terms a { color: var(--rg-text); text-decoration: underline; }
+.rg-switch { margin: 0; font-size: 14px; line-height: 1.5; color: var(--rg-text-muted); text-align: center; }
+.rg-switch button { padding: 0; border: 0; background: none; color: var(--rg-accent); font: inherit; font-weight: 700; cursor: pointer; }
+
+/* ---------- 9. Чіпи фільтрів карти (кольорові крапки за статусом) ---------- */
+.rg-chips { display: flex; gap: 8px; }
+.rg-chip {
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--rg-border);
+  border-radius: 20px;
+  background: var(--rg-surface);
+  color: var(--rg-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rg-chip[aria-pressed="true"] { border-color: var(--rg-accent); color: var(--rg-text); }
+.rg-chip__dot { width: 8px; height: 8px; border-radius: 4px; }
+.rg-chip__dot--pending  { background: var(--rg-accent); }
+.rg-chip__dot--approved { background: var(--rg-approved); }
+.rg-chip__dot--fixed    { background: var(--rg-fixed); }
