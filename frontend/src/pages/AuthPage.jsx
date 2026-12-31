@@ -102,12 +102,21 @@ export default function AuthPage({ onLoginSuccess }) {
         return;
       }
 
-      // Успішний результат
       if (isRegister) {
-        setSuccess('Акаунт успішно створено! Тепер ви можете увійти.');
-        setMode('login');
+        const loginResponse = await authApi.login({
+          email: values.email,
+          password: values.password,
+        });
+        const loginData = await loginResponse.json();
+
+        if (loginResponse.ok) {
+          tokenStorage.setTokens(loginData.access_token, loginData.refresh_token);
+          onLoginSuccess?.(loginData);
+        } else {
+          setSuccess('Акаунт успішно створено! Тепер ви можете увійти.');
+          setMode('login');
+        }
       } else {
-        // Зберігаємо обидва токени в localStorage (US 1.4)
         tokenStorage.setTokens(data.access_token, data.refresh_token);
         onLoginSuccess?.(data);
       }

@@ -50,3 +50,13 @@ export const authApi = {
             body: JSON.stringify(credentials),
         }),
 };
+
+export const usersApi = {
+    getMe: () => apiRequest('/api/users/me'),
+
+    updateMe: (data) =>
+        apiRequest('/api/users/me', {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        }),
+};
