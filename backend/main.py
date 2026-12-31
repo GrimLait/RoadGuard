@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, text
 
 from app.api.auth import router as auth_router
+from app.api.user import router as users_router
 
 
 app = FastAPI(title="RoadGuard API")
@@ -17,8 +18,10 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(users_router)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+
 
 @app.get("/")
 def health_check():
